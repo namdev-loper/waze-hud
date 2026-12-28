@@ -1,0 +1,33 @@
+#pragma once
+
+#include "display/layout.h"
+#include "esp_err.h"
+#include <cstdint>
+
+namespace waze_hud {
+
+class DisplayDriver {
+public:
+    static DisplayDriver &instance();
+
+    esp_err_t init();
+    esp_err_t drawRegion(const Rect &region, uint16_t *pixels);
+    esp_err_t setBrightness(uint8_t percent);
+    esp_err_t setBacklightPin(uint8_t pin);
+    esp_err_t setOrientation(bool mirrored, bool rotated180);
+    esp_err_t setInvertColor(bool invert);
+    bool ready() const { return ready_; }
+    bool mirrored() const;
+    bool rotated180() const;
+
+private:
+    DisplayDriver() = default;
+    bool ready_{false};
+    uint16_t *transformBuffer_{nullptr};
+    bool mirrored_{false};
+    bool rotated180_{false};
+    bool inverted_{false};
+    uint8_t currentBrightness_{100};
+};
+
+}  // namespace waze_hud
